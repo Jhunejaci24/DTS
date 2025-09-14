@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Tracker — Detailed View</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:12px; background: linear-gradient(to right,#e0f7fa,#f1f8e9); }
+  h2 { text-align:center; color:#2e7d32; }
+  .box { background:#fff; padding:14px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.08); margin:12px auto; max-width:980px; }
+  input, button, select { padding:10px; margin:6px 0; border-radius:6px; border:1px solid #ccc; width:100%; box-sizing:border-box; }
+  .row { display:flex; gap:8px; }
+  .row input { flex:1; }
+  .row button { flex:1; border:none; cursor:pointer; border-radius:6px; }
+  button.primary { background:#2e7d32; color:white; }
+  button.warn { background:#d84315; color:white; }
+  button.orange { background:#f57f17; color:white; }
+  button:hover { opacity:0.85; }
+  .small { font-size:13px; color:#555; }
+  .adminBox { margin-top:12px; padding:10px; border-radius:8px; background:#f1f8e9; }
+  .muted { color:#666; font-size:13px; }
+  .record-card { background:#f9f9f9; padding:8px; border-radius:6px; margin-bottom:8px; border:1px solid #ccc; }
+  @media(max-width:768px){ .row{ flex-direction:column } }
+</style>
+</head>
+<body>
+
+<h2>📂 Document Tracking System</h2>
+
+<!-- LOGIN -->
+<div id="loginBox" class="box">
+  <h3>🔐 Login</h3>
+  <input id="inputName" placeholder="Full name (case-insensitive)">
+  <input id="inputPassword" type="password" placeholder="Password">
+  <div class="row">
+    <button class="primary" onclick="login()">Login</button>
+    <button onclick="showRegister()">Register</button>
+    <button onclick="showForgot()">Forgot Password</button>
+    <button class="warn" onclick="adminFullReset()" title="Admin: Clear everything">Full Reset</button>
+  </div>
+  <p class="small">Admin login name exactly: <b>ROMULO J. JACINTO JR</b></p>
+  <p id="loginMsg" class="small" style="color:crimson"></p>
+</div>
+
+<!-- REGISTER -->
+<div id="registerBox" class="box" style="display:none;">
+  <h3>📝 Register</h3>
+  <input id="regName" placeholder="Full name">
+  <input id="regPassword" type="password" placeholder="Choose password">
+  <p class="muted">Pick 3 security questions</p>
+  <label>Q1</label>
+  <select id="q1">
+    <option value="">--choose--</option>
+    <option value="What is your mother's maiden name?">Mother's maiden name?</option>
+    <option value="What was the name of your first pet?">First pet?</option>
+    <option value="What city were you born in?">City born in?</option>
+    <option value="What is your favorite teacher's name?">Favorite teacher?</option>
+    <option value="What was the make of your first car?">First car make?</option>
+  </select>
+  <input id="a1" placeholder="Answer 1">
+  <label>Q2</label>
+  <select id="q2">
+    <option value="">--choose--</option>
+    <option value="What is your mother's maiden name?">Mother's maiden name?</option>
+    <option value="What was the name of your first pet?">First pet?</option>
+    <option value="What city were you born in?">City born in?</option>
+    <option value="What is your favorite teacher's name?">Favorite teacher?</option>
+    <option value="What was the make of your first car?">First car make?</option>
+  </select>
+  <input id="a2" placeholder="Answer 2">
+  <label>Q3</label>
+  <select id="q3">
+    <option value="">--choose--</option>
+    <option value="What is your mother's maiden name?">Mother's maiden name?</option>
+    <option value="What was the name of your first pet?">First pet?</option>
+    <option value="What city were you born in?">City born in?</option>
+    <option value="What is your favorite teacher's name?">Favorite teacher?</option>
+    <option value="What was the make of your first car?">First car make?</option>
+  </select>
+  <input id="a3" placeholder="Answer 3">
+  <div class="row">
+    <button onclick="registerUser()">Create Account</button>
+    <button onclick="cancelRegister()">Cancel</button>
+  </div>
+  <p id="regMsg" class="small" style="color:crimson"></p>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div id="forgotBox" class="box" style="display:none;">
+  <h3>🔐 Forgot Password</h3>
+  <div id="forgotStep1">
+    <input id="forgotName" placeholder="Enter full name">
+    <button onclick="startForgot()">Next</button>
+    <button onclick="cancelForgot()">Cancel</button>
+    <p id="forgotMsg" class="small" style="color:crimson"></p>
+  </div>
+  <div id="forgotStep2" style="display:none;">
+    <p id="fq1"></p><input id="fq1a" placeholder="Answer 1">
+    <p id="fq2"></p><input id="fq2a" placeholder="Answer 2">
+    <p id="fq3"></p><input id="fq3a" placeholder="Answer 3">
+    <div class="row">
+      <button onclick="verifySecurityAnswers()">Verify</button>
+      <button onclick="cancelForgot()">Cancel</button>
+    </div>
+    <p id="forgotVerifyMsg" class="small" style="color:crimson"></p>
+  </div>
+  <div id="forgotStep3" style="display:none;">
+    <input id="forgotNewPass" type="password" placeholder="New password">
+    <input id="forgotNewPass2" type="password" placeholder="Confirm password">
+    <div class="row">
+      <button onclick="saveForgotNewPassword()">Save</button>
+      <button onclick="cancelForgot()">Cancel</button>
+    </div>
+    <p id="forgotSaveMsg" class="small" style="color:crimson"></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appBox" class="box" style="display:none;">
+  <p id="welcome" style="font-weight:bold"></p>
+  <div class="row">
+    <button class="warn" onclick="logout()">Logout</button>
+    <button class="orange" onclick="promptActivate()">Activate Full Version</button>
+    <button onclick="showResetUserConfirm()">Reset User</button>
+  </div>
+  <p id="freeInfo" class="small" style="margin-top:8px; font-weight:bold; color:#d32f2f"></p>
+
+  <!-- FORM -->
+  <form id="trackerForm" style="margin-top:12px;">
+    <input type="hidden" id="editIndex">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input id="dateTransmitted" type="date" required>
+      <input id="personName" placeholder="Name of Person" required>
+      <input id="title" placeholder="Title / Subject" required style="flex:2">
+      <input id="dateReceived" type="date">
+      <input id="remarks" placeholder="Remarks" style="flex:2">
+    </div>
+    <div style="margin-top:8px;">
+      <button class="primary" type="submit">Save Record</button>
+    </div>
+  </form>
+
+  <!-- FILTER -->
+  <div style="margin-top:8px" class="small">
+    <label>🔎 Filter</label>
+    <input id="searchBox" placeholder="Search name / title / remarks">
+  </div>
+
+  <!-- ACTIVE RECORDS -->
+  <h4 style="margin-top:12px">📋 Active Records</h4>
+  <div id="activeList"></div>
+
+  <!-- ARCHIVED RECORDS -->
+  <h4 style="margin-top:12px">🗄 Archived Records</h4>
+  <div id="archivedList"></div>
+
+  <!-- ADMIN TOOLS -->
+  <div id="adminTools" class="adminBox" style="display:none;">
+    <h4>🔧 Admin Tools</h4>
+    <input id="adminTargetName" placeholder="Enter target user's full name">
+    <div class="row" style="margin-top:6px;">
+      <button onclick="generateAndShowKey()">Generate Key</button>
+    </div>
+    <p id="adminKeyOutput" style="font-weight:bold; color:#1976d2"></p>
+
+    <!-- New admin report -->
+    <h4>📊 Registered Users Report</h4>
+    <button onclick="downloadUsersReport()">Download Report (.txt)</button>
+    <div id="usersReport" class="small" style="margin-top:6px; max-height:200px; overflow:auto;"></div>
+  </div>
+</div>
+
+<footer style="text-align:center; margin-top:18px" class="small">
+  © 2025 Developed by Romulo J. Jacinto Jr.
+</footer>
+
+<script>
+/* --- helpers --- */
+function hashString(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(16);}
+function loadUsers(){return JSON.parse(localStorage.getItem('users')||'{}');}
+function saveUsers(u){localStorage.setItem('users',JSON.stringify(u));}
+function storageKey(k){return k+'_'+currentUser;}
+function generateActivationKey(name){let str=name+"-ROMULO-SALT";let hash=0;for(let i=0;i<str.length;i++){hash=((hash<<5)-hash)+str.charCodeAt(i);hash|=0;}return "KEY-"+Math.abs(hash);}
+
+/* --- state --- */
+let currentUser=null, records=[], archived=[], isFull=false;
+const TRIAL_LIMIT=3, ADMIN_NAME="ROMULO J. JACINTO JR";
+
+/* --- UI refs --- */
+const loginBox=document.getElementById('loginBox');
+const registerBox=document.getElementById('registerBox');
+const forgotBox=document.getElementById('forgotBox');
+const appBox=document.getElementById('appBox');
+const activeList=document.getElementById('activeList');
+const archivedList=document.getElementById('archivedList');
+const freeInfo=document.getElementById('freeInfo');
+
+/* --- Save / Render --- */
+function saveAll(){ 
+  localStorage.setItem(storageKey('records'),JSON.stringify(records));
+  localStorage.setItem(storageKey('archived'),JSON.stringify(archived));
+  localStorage.setItem(storageKey('fullVersion'),JSON.stringify(isFull));
+}
+function totalCount(){ return records.length+archived.length; }
+function updateFreeInfo(){ 
+  if(isFull){ freeInfo.textContent='✅ Full version activated'; freeInfo.style.color='#2e7d32'; }
+  else { const r=Math.max(0,TRIAL_LIMIT-totalCount()); freeInfo.textContent=r>0?`Trial: ${r} more record(s).`:'⚠ Trial limit reached'; freeInfo.style.color='#d32f2f'; }
+}
+function renderActive(arr){
+  activeList.innerHTML=''; 
+  arr.forEach((r,i)=>{
+    const div=document.createElement('div'); div.className='record-card';
+    div.innerHTML=`<p><b>Date Transmitted:</b> ${r.dateTransmitted||''}</p>
+                   <p><b>Name:</b> ${r.personName||''}</p>
+                   <p><b>Title/Subject:</b> ${r.title||''}</p>
+                   <p><b>Date Received/Returned:</b> ${r.dateReceived||''}</p>
+                   <p><b>Remarks:</b> ${r.remarks||''}</p>
+                   <div class="row">
+                     <button class="primary" onclick="editRecord(${i})">Edit</button>
+                     <button class="warn" onclick="deleteRecord(${i})">Delete</button>
+                     <button class="orange" onclick="archiveRecord(${i})">Archive</button>
+                     <button onclick="copyRecord(${i})">Copy</button>
+                   </div>`;
+    activeList.appendChild(div);
+  });
+}
+function renderArchived(arr){
+  archivedList.innerHTML='';
+  arr.forEach((r,i)=>{
+    const div=document.createElement('div'); div.className='record-card';
+    div.innerHTML=`<p><b>Date Transmitted:</b> ${r.dateTransmitted||''}</p>
+                   <p><b>Name:</b> ${r.personName||''}</p>
+                   <p><b>Title/Subject:</b> ${r.title||''}</p>
+                   <p><b>Date Received/Returned:</b> ${r.dateReceived||''}</p>
+                   <p><b>Remarks:</b> ${r.remarks||''}</p>
+                   <div class="row">
+                     <button class="primary" onclick="restoreRecord(${i})">Restore</button>
+                     <button class="warn" onclick="deleteArchived(${i})">Delete</button>
+                   </div>`;
+    archivedList.appendChild(div);
+  });
+}
+function renderAll(){ updateFreeInfo(); renderActive(records); renderArchived(archived); renderUsersReport(); }
+
+/* --- form save --- */
+document.getElementById('trackerForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!isFull && totalCount()>=TRIAL_LIMIT){ alert('Trial limit reached. Activate full version to add more records.'); return; }
+  const rec={ 
+    dateTransmitted:document.getElementById('dateTransmitted').value,
+    personName:document.getElementById('personName').value,
+    title:document.getElementById('title').value,
+    dateReceived:document.getElementById('dateReceived').value,
+    remarks:document.getElementById('remarks').value
+  };
+  const idx=document.getElementById('editIndex').value;
+  if(idx===''){ records.push(rec); } else { records[idx]=rec; document.getElementById('editIndex').value=''; }
+  saveAll(); renderAll(); this.reset();
+});
+
+/* --- edit / delete / archive / restore --- */
+function editRecord(i){ 
+  const r=records[i];
+  document.getElementById('dateTransmitted').value=r.dateTransmitted;
+  document.getElementById('personName').value=r.personName;
+  document.getElementById('title').value=r.title;
+  document.getElementById('dateReceived').value=r.dateReceived;
+  document.getElementById('remarks').value=r.remarks;
+  document.getElementById('editIndex').value=i;
+}
+
+function deleteRecord(i){ if(confirm('Delete this record?')){ records.splice(i,1); saveAll(); renderAll(); } }
+function archiveRecord(i){ 
+  if(!isFull && totalCount() > TRIAL_LIMIT) { alert('Cannot archive beyond trial limit.'); return; }
+  const rec=records.splice(i,1)[0]; archived.push(rec); saveAll(); renderAll(); 
+}
+function restoreRecord(i){ 
+  if(!isFull && totalCount()>=TRIAL_LIMIT){ alert('Trial limit reached. Activate full version to restore.'); return; }
+  const rec=archived.splice(i,1)[0]; records.push(rec); saveAll(); renderAll(); 
+}
+function deleteArchived(i){ if(confirm('Delete archived record?')){ archived.splice(i,1); saveAll(); renderAll(); } }
+
+/* --- copy record --- */
+function copyRecord(i){
+  const r=records[i];
+  const text=`Date Transmitted: ${r.dateTransmitted}\nName: ${r.personName}\nTitle: ${r.title}\nDate Received/Returned: ${r.dateReceived}\nRemarks: ${r.remarks}`;
+  navigator.clipboard.writeText(text).then(()=>alert('Copied to clipboard'));
+}
+
+/* --- login/logout/register/etc --- */
+function showRegister(){ loginBox.style.display='none'; registerBox.style.display='block'; }
+function cancelRegister(){ 
+  registerBox.style.display='none'; 
+  loginBox.style.display='block'; 
+  document.getElementById('regName').value=''; 
+  document.getElementById('regPassword').value=''; 
+  document.getElementById('q1').value=''; 
+  document.getElementById('q2').value=''; 
+  document.getElementById('q3').value=''; 
+  document.getElementById('a1').value=''; 
+  document.getElementById('a2').value=''; 
+  document.getElementById('a3').value=''; 
+  document.getElementById('regMsg').textContent='';
+}
+
+function registerUser(){
+  const name=document.getElementById('regName').value.trim();
+  const pass=document.getElementById('regPassword').value;
+  const q1=document.getElementById('q1').value, q2=document.getElementById('q2').value, q3=document.getElementById('q3').value;
+  const a1=document.getElementById('a1').value.trim(), a2=document.getElementById('a2').value.trim(), a3=document.getElementById('a3').value.trim();
+  const msg=document.getElementById('regMsg'); msg.textContent=''; msg.style.color='crimson';
+  if(!name||!pass||!q1||!q2||!q3||!a1||!a2||!a3){ msg.textContent='Fill all fields'; return; }
+  if(q1===q2||q1===q3||q2===q3){ msg.textContent='Choose different questions'; return; }
+  const U=name.toUpperCase();
+  const users=loadUsers();
+  if(users[U]){ msg.textContent='User exists'; return; }
+  users[U]={passwordHash:hashString(pass),created:Date.now(),secQuestions:[q1,q2,q3],secAnswersHash:[hashString(a1.toLowerCase()),hashString(a2.toLowerCase()),hashString(a3.toLowerCase())]};
+  saveUsers(users); msg.style.color='green'; msg.textContent='Registered! Now login'; setTimeout(cancelRegister,1000);
+  renderUsersReport();
+}
+
+/* --- Users report --- */
+function renderUsersReport(){
+  if(currentUser!==ADMIN_NAME) return;
+  const users=loadUsers();
+  const container=document.getElementById('usersReport');
+  container.innerHTML='';
+  Object.keys(users).forEach(u=>{
+    const key=generateActivationKey(u);
+    const div=document.createElement('div');
+    div.textContent=`${u} — Activation Key: ${key}`;
+    container.appendChild(div);
+  });
+}
+
+function downloadUsersReport(){
+  if(currentUser!==ADMIN_NAME) return alert('Admin only');
+  const users=loadUsers();
+  let content='';
+  Object.keys(users).forEach(u=>{
+    content+=`${u} — Activation Key: ${generateActivationKey(u)}\n`;
+  });
+  const blob=new Blob([content],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='users_report.txt'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* --- login / logout --- */
+function login(){
+  const name=document.getElementById('inputName').value.trim(), pass=document.getElementById('inputPassword').value;
+  const msg=document.getElementById('loginMsg'); msg.textContent='';
+  if(!name||!pass){ msg.textContent='Enter name & password'; return; }
+  const U=name.toUpperCase(); const users=loadUsers();
+  if(!users[U]){ msg.textContent='No such user'; return; }
+  if(users[U].passwordHash!==hashString(pass)){ msg.textContent='Incorrect password'; return; }
+  currentUser=U; localStorage.setItem('docTrackerUser',currentUser);
+  records=JSON.parse(localStorage.getItem(storageKey('records'))||'[]');
+  archived=JSON.parse(localStorage.getItem(storageKey('archived'))||'[]');
+  isFull=JSON.parse(localStorage.getItem(storageKey('fullVersion'))||'false');
+  loginBox.style.display='none'; registerBox.style.display='none'; forgotBox.style.display='none'; appBox.style.display='block';
+  document.getElementById('welcome').textContent=`👤 Logged in as: ${currentUser}`;
+  document.getElementById('adminTools').style.display=(currentUser===ADMIN_NAME)?'block':'none';
+  renderAll();
+}
+
+function logout(){ if(confirm('Logout?')){ currentUser=null; records=[]; archived=[]; isFull=false; appBox.style.display='none'; loginBox.style.display='block'; document.getElementById('inputName').value=''; document.getElementById('inputPassword').value=''; } }
+
+/* --- archive / trial / activation --- */
+function promptActivate(){ if(!currentUser) return alert('Login first'); const key=prompt('Enter activation key'); if(!key) return; if(key===generateActivationKey(currentUser)){ isFull=true; saveAll(); alert('Full version activated'); updateFreeInfo(); } else alert('Invalid key'); }
+function showResetUserConfirm(){ if(!currentUser) return alert('Login first'); if(confirm('Reset user data?')){ localStorage.removeItem(storageKey('records')); localStorage.removeItem(storageKey('archived')); localStorage.removeItem(storageKey('fullVersion')); records=[]; archived=[]; isFull=false; saveAll(); renderAll(); alert('User reset'); } }
+
+/* --- bootstrap last user --- */
+(function(){ const last=localStorage.getItem('docTrackerUser'); if(last){ currentUser=last; records=JSON.parse(localStorage.getItem(storageKey('records'))||'[]'); archived=JSON.parse(localStorage.getItem(storageKey('archived'))||'[]'); isFull=JSON.parse(localStorage.getItem(storageKey('fullVersion'))||'false'); loginBox.style.display='none'; registerBox.style.display='none'; forgotBox.style.display='none'; appBox.style.display='block'; document.getElementById('welcome').textContent=`👤 Logged in as: ${currentUser}`; document.getElementById('adminTools').style.display=(currentUser===ADMIN_NAME)?'block':'none'; renderAll(); } })();
+
+/* --- admin --- */
+function adminFullReset(){ const pass=prompt('Admin password'); if(pass!=='ROMULOADMIN') return alert('Wrong password'); if(confirm('Delete all users & data?')){ localStorage.clear(); location.reload(); } }
+function generateAndShowKey(){ const t=document.getElementById('adminTargetName').value.trim(); if(!t) return alert('Enter target user'); document.getElementById('adminKeyOutput').textContent=`Activation key for ${t.toUpperCase()}: ${generateActivationKey(t.toUpperCase())}`;}
+
+/* --- SEARCH / FILTER --- */
+document.getElementById('searchBox').addEventListener('input', function(){
+  const term = this.value.toLowerCase();
+  const filteredRecords = records.filter(r =>
+    r.personName.toLowerCase().includes(term) ||
+    r.title.toLowerCase().includes(term) ||
+    r.remarks.toLowerCase().includes(term)
+  );
+  renderActive(filteredRecords);
+});
+
+/* --- FORGOT PASSWORD FLOW --- */
+let forgotUser=null;
+function showForgot(){
+  loginBox.style.display='none';
+  registerBox.style.display='none';
+  forgotBox.style.display='block';
+  document.getElementById('forgotStep1').style.display='block';
+  document.getElementById('forgotStep2').style.display='none';
+  document.getElementById('forgotStep3').style.display='none';
+  document.getElementById('forgotName').value='';
+  document.getElementById('forgotMsg').textContent='';
+  document.getElementById('forgotVerifyMsg').textContent='';
+  document.getElementById('forgotSaveMsg').textContent='';
+}
+
+function cancelForgot(){
+  forgotBox.style.display='none';
+  loginBox.style.display='block';
+}
+
+function startForgot(){
+  const name=document.getElementById('forgotName').value.trim().toUpperCase();
+  const users=loadUsers();
+  const msg=document.getElementById('forgotMsg');
+  msg.textContent='';
+  if(!users[name]){ msg.textContent='No such user'; return; }
+  forgotUser=name;
+  document.getElementById('fq1').textContent=users[name].secQuestions[0];
+  document.getElementById('fq2').textContent=users[name].secQuestions[1];
+  document.getElementById('fq3').textContent=users[name].secQuestions[2];
+  document.getElementById('forgotStep1').style.display='none';
+  document.getElementById('forgotStep2').style.display='block';
+}
+
+function verifySecurityAnswers(){
+  if(!forgotUser) return;
+  const users=loadUsers();
+  const answers=[
+    document.getElementById('fq1a').value.trim().toLowerCase(),
+    document.getElementById('fq2a').value.trim().toLowerCase(),
+    document.getElementById('fq3a').value.trim().toLowerCase()
+  ];
+  const correct=users[forgotUser].secAnswersHash;
+  const msg=document.getElementById('forgotVerifyMsg');
+  msg.textContent='';
+  if(hashString(answers[0])===correct[0] && hashString(answers[1])===correct[1] && hashString(answers[2])===correct[2]){
+    document.getElementById('forgotStep2').style.display='none';
+    document.getElementById('forgotStep3').style.display='block';
+  } else {
+    msg.textContent='Incorrect answers';
+  }
+}
+
+function saveForgotNewPassword(){
+  const p1=document.getElementById('forgotNewPass').value;
+  const p2=document.getElementById('forgotNewPass2').value;
+  const msg=document.getElementById('forgotSaveMsg');
+  msg.textContent='';
+  if(!p1 || !p2){ msg.textContent='Fill both fields'; return; }
+  if(p1!==p2){ msg.textContent='Passwords do not match'; return; }
+  const users=loadUsers();
+  users[forgotUser].passwordHash=hashString(p1);
+  saveUsers(users);
+  alert('Password reset! Now login with new password.');
+  cancelForgot();
+}
+</script>
+</body>
+</html>
