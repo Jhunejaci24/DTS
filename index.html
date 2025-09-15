@@ -38,7 +38,6 @@
     <button onclick="showForgot()">Forgot Password</button>
     <button class="warn" onclick="adminFullReset()" title="Admin: Clear everything">Full Reset</button>
   </div>
-  <p class="small">Admin login name exactly: <b>ROMULO J. JACINTO JR</b></p>
   <p id="loginMsg" class="small" style="color:crimson"></p>
 </div>
 
@@ -282,8 +281,18 @@ function deleteArchived(i){ if(confirm('Delete archived record?')){ archived.spl
 
 /* --- copy record --- */
 function copyRecord(i){
-  const r=records[i];
-  const text=`Date Transmitted: ${r.dateTransmitted}\nName: ${r.personName}\nTitle: ${r.title}\nDate Received/Returned: ${r.dateReceived}\nRemarks: ${r.remarks}`;
+  // Get the currently displayed records (after filter)
+  const term = document.getElementById('searchBox').value.toLowerCase();
+  const displayed = records.filter(r =>
+    r.personName.toLowerCase().includes(term) ||
+    r.title.toLowerCase().includes(term) ||
+    r.remarks.toLowerCase().includes(term)
+  );
+  
+  const r = displayed[i]; // use the filtered list index
+  if(!r) return;
+  
+  const text = `Date Transmitted: ${r.dateTransmitted}\nName: ${r.personName}\nTitle: ${r.title}\nDate Received/Returned: ${r.dateReceived}\nRemarks: ${r.remarks}`;
   navigator.clipboard.writeText(text).then(()=>alert('Copied to clipboard'));
 }
 
