@@ -31,7 +31,14 @@
 <div id="loginBox" class="box">
   <h3>🔐 Login</h3>
   <input id="inputName" placeholder="Full name (case-insensitive)">
+<div style="position:relative;">
   <input id="inputPassword" type="password" placeholder="Password">
+  <span onclick="togglePassword()"
+        style="position:absolute; right:12px; top:50%; transform:translateY(-50%);
+               cursor:pointer; font-size:18px;">
+    👁
+  </span>
+</div>
   <div class="row">
     <button class="primary" onclick="login()">Login</button>
     <button onclick="showRegister()">Register</button>
@@ -390,6 +397,16 @@ function login(){
   renderAll();
 }
 function logout(){ if(confirm('Logout?')){ location.reload(); } }
+
+// --- SHOW / HIDE PASSWORD ---
+function togglePassword(){
+  const pwd = document.getElementById('inputPassword');
+  if(pwd.type === 'password'){
+    pwd.type = 'text';
+  } else {
+    pwd.type = 'password';
+  }
+}
 
 /* --- SEARCH --- */
 document.getElementById('searchBox').addEventListener('input', function(){
